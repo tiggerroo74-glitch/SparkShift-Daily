@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SparkShift Daily | Motivation Quote App</title>
+  <style>
+    :root {
+      --bg1: #fff3e9;
+      --bg2: #f8d7ff;
+      --bg3: #d7f8ff;
+      --ink: #22192f;
+      --muted: #685d78;
+      --card: rgba(255,255,255,0.78);
+      --card-strong: rgba(255,255,255,0.92);
+      --coral: #ff6b6b;
+      --peach: #ffa66c;
+      --violet: #7c5cff;
+      --aqua: #36cfc9;
+      --gold: #ffcf56;
+      --shadow: 0 24px 80px rgba(66, 35, 91, 0.18);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 207, 86, 0.42), transparent 34%),
+        radial-gradient(circle at 78% 18%, rgba(124, 92, 255, 0.26), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(54, 207, 201, 0.32), transparent 32%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 48%, var(--bg3));
+      overflow-x: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      filter: blur(4px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: floaty 9s ease-in-out infinite;
+    }
+
+    .orb.one { background: var(--coral); top: 7%; left: -80px; }
+    .orb.two { background: var(--violet); bottom: 8%; right: -90px; animation-delay: -3s; }
+    .orb.three { background: var(--aqua); top: 48%; left: 70%; animation-delay: -6s; }
+
+    @keyframes floaty {
+      0%, 100% { transform: translate3d(0,0,0) scale(1); }
+      50% { transform: translate3d(14px,-24px,0) scale(1.04); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 94vw);
+      margin: 0 auto;
+      padding: 34px 0 44px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--coral), var(--violet));
+      color: white;
+      box-shadow: 0 14px 35px rgba(124, 92, 255, 0.28);
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.07em;
+    }
+
+    .tagline {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      border: 1px solid rgba(34, 25, 47, 0.08);
+      background: rgba(255,255,255,0.58);
+      backdrop-filter: blur(14px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(34, 25, 47, 0.06);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel, .quote-stage, .history-panel {
+      border: 1px solid rgba(255,255,255,0.62);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--violet);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      font-size: 0.74rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+      letter-spacing: -0.045em;
+    }
+
+    .helper {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: 650;
+    }
+
+    .field {
+      margin-top: 18px;
+    }
+
+    .field-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .chip {
+      border: 2px solid transparent;
+      background: var(--card-strong);
+      border-radius: 18px;
+      padding: 14px 12px;
+      cursor: pointer;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 8px 22px rgba(34, 25, 47, 0.06);
+      transition: transform 160ms ease, border 160ms ease, background 160ms ease;
+      min-height: 74px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .chip:hover { transform: translateY(-2px); }
+    .chip.active {
+      border-color: rgba(124, 92, 255, 0.62);
+      background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(255, 243, 233, 0.96));
+    }
+
+    .chip .emoji {
+      display: block;
+      font-size: 1.55rem;
+      margin-bottom: 4px;
+    }
+
+    textarea, input {
+      width: 100%;
+      border: 2px solid rgba(34, 25, 47, 0.08);
+      outline: none;
+      background: rgba(255,255,255,0.86);
+      border-radius: 18px;
+      padding: 14px 15px;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+      resize: vertical;
+      min-height: 92px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    input { min-height: auto; }
+
+    textarea:focus, input:focus {
+      border-color: rgba(124, 92, 255, 0.58);
+      box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.12);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      background: rgba(255,255,255,0.7);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--coral);
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .energy-number {
+      width: 52px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--peach));
+      font-weight: 1000;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-weight: 1000;
+      font-size: 0.98rem;
+      color: var(--ink);
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, var(--coral), var(--violet));
+      box-shadow: 0 16px 36px rgba(124, 92, 255, 0.24);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(34, 25, 47, 0.08);
+    }
+
+    .quote-stage {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 650px;
+    }
+
+    .quote-stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(255, 107, 107, 0.20), transparent 32%),
+        radial-gradient(circle at 92% 20%, rgba(124, 92, 255, 0.18), transparent 36%),
+        radial-gradient(circle at 60% 96%, rgba(54, 207, 201, 0.18), transparent 34%);
+      pointer-events: none;
+    }
+
+    .stage-top, .stage-bottom, .quote-card {
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mini {
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: -0.01em;
+    }
+
+    .category-badge {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.78);
+      font-weight: 1000;
+      box-shadow: 0 8px 20px rgba(34, 25, 47, 0.06);
+    }
+
+    .quote-card {
+      align-self: center;
+      background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(255,255,255,0.68));
+      border: 1px solid rgba(255,255,255,0.86);
+      border-radius: 34px;
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: 0 24px 70px rgba(34, 25, 47, 0.13);
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+    }
+
+    .quote-mark {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--peach), var(--coral));
+      font-size: 3rem;
+      line-height: 1;
+      font-family: Georgia, serif;
+      box-shadow: 0 14px 30px rgba(255, 107, 107, 0.24);
+    }
+
+    blockquote {
+      margin: 0;
+      font-size: clamp(2rem, 4.5vw, 4.4rem);
+      line-height: 0.96;
+      letter-spacing: -0.075em;
+      font-weight: 1000;
+    }
+
+    .author {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 900;
+    }
+
+    .reflection {
+      background: rgba(255,255,255,0.72);
+      border-radius: 22px;
+      padding: 16px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-weight: 750;
+      border: 1px solid rgba(34, 25, 47, 0.06);
+    }
+
+    .reflection strong {
+      color: var(--ink);
+    }
+
+    .stage-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .caption-box {
+      border-radius: 20px;
+      background: rgba(255,255,255,0.64);
+      padding: 15px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .caption-box strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .history-panel {
+      margin-top: 22px;
+      padding: 22px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .history-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .history-item {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 130px;
+    }
+
+    .history-item .small-quote {
+      font-weight: 950;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .history-item .small-meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(120%);
+      background: rgba(34, 25, 47, 0.92);
+      color: white;
+      padding: 13px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      z-index: 5;
+      opacity: 0;
+      transition: all 220ms ease;
+      box-shadow: 0 12px 40px rgba(34,25,47,0.26);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .source-note {
+      margin-top: 14px;
+      color: rgba(104, 93, 120, 0.92);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      font-weight: 650;
+    }
+
+    @media (max-width: 880px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      .quote-stage { min-height: auto; }
+      .chips { grid-template-columns: 1fr; }
+      .stage-bottom { grid-template-columns: 1fr; }
+      .history-list { grid-template-columns: 1fr; }
+      .pill { white-space: normal; }
+    }
+
+    @media print {
+      body { background: white; }
+      .panel, header, .history-panel, .stage-bottom, .toast, .orb { display: none; }
+      .app { width: 100%; padding: 0; }
+      .grid { display: block; }
+      .quote-stage { box-shadow: none; border: 0; min-height: 100vh; }
+      .quote-card { box-shadow: none; border: 2px solid #eee; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>SparkShift Daily</h1>
+          <p class="tagline">A quote-of-the-day app for the version of you trying to show up.</p>
+        </div>
+      </div>
+      <div class="pill" id="todayPill">Today’s spark • Ready</div>
+    </header>
+
+    <section class="grid">
+      <aside class="panel">
+        <div class="step-label">Start here</div>
+        <h2>What do you need motivation for today?</h2>
+        <p class="helper">Answer a few quick questions. The app will match you with a real quote and a short push you can actually use today.</p>
+
+        <div class="field">
+          <div class="field-title">Choose your lane</div>
+          <div class="chips" id="categoryChips">
+            <button class="chip active" data-category="gym"><span><span class="emoji">💪</span>Gym</span></button>
+            <button class="chip" data-category="finance"><span><span class="emoji">💸</span>Finance</span></button>
+            <button class="chip" data-category="growth"><span><span class="emoji">🌱</span>Personal Growth</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-title">Where is your head at?</div>
+          <textarea id="needInput" placeholder="Example: I know I need to work out, but I’m tired and want to skip."></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-title">Energy level <span id="energyLabel">6/10</span></div>
+          <div class="slider-row">
+            <input id="energyRange" type="range" min="1" max="10" value="6" />
+            <div class="energy-number" id="energyNumber">6</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-title">One tiny action you can take today</div>
+          <input id="actionInput" placeholder="Example: 20 minute walk, save $10, read 5 pages..." />
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="generateBtn">Give me my quote</button>
+          <button class="secondary" id="surpriseBtn">Surprise me</button>
+          <button class="secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <p class="source-note">
+          Note: The included quote bank uses widely published quotes with author attribution. Some popular internet quotes are intentionally left out because their attribution is disputed.
+        </p>
+      </aside>
+
+      <section class="quote-stage" aria-live="polite">
+        <div class="stage-top">
+          <div class="mini" id="dateLine">Open. Answer. Shift.</div>
+          <div class="category-badge" id="categoryBadge">💪 Gym</div>
+        </div>
+
+        <article class="quote-card" id="quoteCard">
+          <div>
+            <div class="quote-mark">“</div>
+          </div>
+
+          <div>
+            <blockquote id="quoteText">I hated every minute of training, but I said, ‘Don’t quit. Suffer now and live the rest of your life as a champion.’</blockquote>
+            <div class="author" id="quoteAuthor">— Muhammad Ali</div>
+          </div>
+
+          <div class="reflection" id="reflectionText">
+            <strong>Your shift:</strong> You do not need perfect energy. You need a starting line. Pick the smallest action and start before your brain negotiates you out of it.
+          </div>
+        </article>
+
+        <div class="stage-bottom">
+          <div class="caption-box" id="captionBox">
+            <strong>TikTok caption idea</strong>
+            Today’s spark: discipline first, motivation second. #SparkShiftDaily #Motivation
+          </div>
+          <div class="caption-box">
+            <strong>Screenshot tip</strong>
+            Use your browser zoom or phone screenshot. The card is designed to crop cleanly for vertical posts.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="history-panel">
+      <div class="history-head">
+        <div>
+          <div class="step-label">Saved locally</div>
+          <h2 style="margin-bottom:0;">Recent sparks</h2>
+        </div>
+        <button class="secondary" id="clearHistoryBtn">Clear history</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const quoteBank = {
+      gym: [
+        {
+          text: "I hated every minute of training, but I said, ‘Don’t quit. Suffer now and live the rest of your life as a champion.’",
+          author: "Muhammad Ali",
+          reflection: "You do not need perfect energy. You need a starting line. Begin before your brain starts negotiating.",
+          caption: "Discipline first. Motivation second."
+        },
+        {
+          text: "Gold medals aren’t really made of gold. They’re made of sweat, determination, and a hard-to-find alloy called guts.",
+          author: "Dan Gable",
+          reflection: "The work nobody claps for is usually the work that changes the outcome.",
+          caption: "The quiet reps count."
+        },
+        {
+          text: "Do not let what you cannot do interfere with what you can do.",
+          author: "John Wooden",
+          reflection: "Shrink the mission. Do the part you can do today. Momentum is built in pieces.",
+          caption: "Do the part you can do."
+        },
+        {
+          text: "The successful warrior is the average man, with laser-like focus.",
+          author: "Bruce Lee",
+          reflection: "You do not need to be superhuman today. You need one focused block of effort.",
+          caption: "Focus beats hype."
+        }
+      ],
+      finance: [
+        {
+          text: "Price is what you pay. Value is what you get.",
+          author: "Warren Buffett",
+          reflection: "Before you spend, ask: is this helping future me, or just feeding right-now me?",
+          caption: "Buy value. Build options."
+        },
+        {
+          text: "Do not save what is left after spending, but spend what is left after saving.",
+          author: "Warren Buffett",
+          reflection: "Make the good decision automatic. Pay future-you first, even if the amount is small.",
+          caption: "Future-you gets paid first."
+        },
+        {
+          text: "A budget is telling your money where to go instead of wondering where it went.",
+          author: "John C. Maxwell",
+          reflection: "Control is not restriction. Control is direction. Give every dollar a job.",
+          caption: "Direction beats confusion."
+        },
+        {
+          text: "Beware of little expenses; a small leak will sink a great ship.",
+          author: "Benjamin Franklin",
+          reflection: "You do not need shame. You need visibility. Find one leak and plug it today.",
+          caption: "Small leaks matter."
+        }
+      ],
+      growth: [
+        {
+          text: "We must all suffer one of two things: the pain of discipline or the pain of regret.",
+          author: "Jim Rohn",
+          reflection: "Both paths cost something. Choose the cost that builds your life instead of draining it.",
+          caption: "Pick your hard."
+        },
+        {
+          text: "It always seems impossible until it’s done.",
+          author: "Nelson Mandela",
+          reflection: "Big outcomes feel unrealistic before they become normal. Take the next visible step.",
+          caption: "Impossible is often unfinished."
+        },
+        {
+          text: "Whether you think you can, or you think you can’t — you’re right.",
+          author: "Henry Ford",
+          reflection: "Your belief does not have to be loud. It just has to be strong enough to move your feet.",
+          caption: "Belief becomes behavior."
+        },
+        {
+          text: "Act as if what you do makes a difference. It does.",
+          author: "William James",
+          reflection: "Your small choices are not small when they repeat. Today matters because patterns matter.",
+          caption: "Small choices compound."
+        }
+      ]
+    };
+
+    const categories = {
+      gym: { label: "💪 Gym", tone: "body" },
+      finance: { label: "💸 Finance", tone: "money" },
+      growth: { label: "🌱 Personal Growth", tone: "growth" }
+    };
+
+    let selectedCategory = "gym";
+    let lastQuoteKey = "";
+
+    const categoryChips = document.getElementById("categoryChips");
+    const needInput = document.getElementById("needInput");
+    const actionInput = document.getElementById("actionInput");
+    const energyRange = document.getElementById("energyRange");
+    const energyLabel = document.getElementById("energyLabel");
+    const energyNumber = document.getElementById("energyNumber");
+    const generateBtn = document.getElementById("generateBtn");
+    const surpriseBtn = document.getElementById("surpriseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const quoteText = document.getElementById("quoteText");
+    const quoteAuthor = document.getElementById("quoteAuthor");
+    const reflectionText = document.getElementById("reflectionText");
+    const captionBox = document.getElementById("captionBox");
+    const categoryBadge = document.getElementById("categoryBadge");
+    const dateLine = document.getElementById("dateLine");
+    const todayPill = document.getElementById("todayPill");
+    const historyList = document.getElementById("historyList");
+    const quoteCard = document.getElementById("quoteCard");
+    const toast = document.getElementById("toast");
+
+    function todayString() {
+      return new Date().toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function setDateLabels() {
+      const today = todayString();
+      dateLine.textContent = today + " • Open. Answer. Shift.";
+      todayPill.textContent = today + " • Spark ready";
+    }
+
+    function categoryPrompt(category) {
+      const prompts = {
+        gym: "Example: I need to train, but I’m tired and making excuses.",
+        finance: "Example: I want to stop wasting money and get ahead.",
+        growth: "Example: I feel stuck and need to take the next step."
+      };
+      needInput.placeholder = prompts[category];
+    }
+
+    function selectCategory(category) {
+      selectedCategory = category;
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.category === category);
+      });
+      categoryBadge.textContent = categories[category].label;
+      categoryPrompt(category);
+    }
+
+    function pickQuote(category, forceDifferent = true) {
+      const list = quoteBank[category];
+      let index = Math.floor(Math.random() * list.length);
+      if (forceDifferent && list.length > 1) {
+        let safety = 0;
+        while (`${category}-${index}` === lastQuoteKey && safety < 10) {
+          index = Math.floor(Math.random() * list.length);
+          safety++;
+        }
+      }
+      lastQuoteKey = `${category}-${index}`;
+      return list[index];
+    }
+
+    function personalizeReflection(base, category) {
+      const need = needInput.value.trim();
+      const action = actionInput.value.trim();
+      const energy = Number(energyRange.value);
+
+      let line = base;
+
+      if (need) {
+        line += ` You said you need motivation for: “${need}”`;
+      }
+
+      if (energy <= 3) {
+        line += " Since your energy is low, make the action almost too easy to ignore.";
+      } else if (energy >= 8) {
+        line += " Your energy is high today, so aim it at one clean win before distractions steal it.";
+      } else {
+        line += " Your energy is enough. Do not wait for a perfect mood.";
+      }
+
+      if (action) {
+        line += ` Your move today: ${action}.`;
+      } else {
+        const fallback = {
+          gym: "Your move today: start with 10 minutes and earn the next 10.",
+          finance: "Your move today: find one small money leak and close it.",
+          growth: "Your move today: complete one action that proves you are not stuck."
+        };
+        line += " " + fallback[category];
+      }
+
+      return line;
+    }
+
+    function renderQuote(quote, category) {
+      const reflection = personalizeReflection(quote.reflection, category);
+      const caption = `${quote.caption} — ${quote.author} sparked this one. #SparkShiftDaily #DailyMotivation #Mindset`;
+
+      quoteText.textContent = quote.text;
+      quoteAuthor.textContent = `— ${quote.author}`;
+      reflectionText.innerHTML = `<strong>Your shift:</strong> ${escapeHtml(reflection)}`;
+      captionBox.innerHTML = `<strong>TikTok caption idea</strong>${escapeHtml(caption)}`;
+      categoryBadge.textContent = categories[category].label;
+
+      saveHistory({
+        category,
+        quote: quote.text,
+        author: quote.author,
+        reflection,
+        date: todayString()
+      });
+      renderHistory();
+    }
+
+    function generate(category = selectedCategory) {
+      const quote = pickQuote(category);
+      renderQuote(quote, category);
+      pulseCard();
+    }
+
+    function surprise() {
+      const keys = Object.keys(quoteBank);
+      const category = keys[Math.floor(Math.random() * keys.length)];
+      selectCategory(category);
+      generate(category);
+    }
+
+    function pulseCard() {
+      quoteCard.animate([
+        { transform: "scale(0.985)", opacity: 0.74 },
+        { transform: "scale(1)", opacity: 1 }
+      ], {
+        duration: 260,
+        easing: "ease-out"
+      });
+    }
+
+    function saveHistory(item) {
+      const current = JSON.parse(localStorage.getItem("sparkShiftHistory") || "[]");
+      current.unshift(item);
+      localStorage.setItem("sparkShiftHistory", JSON.stringify(current.slice(0, 6)));
+    }
+
+    function renderHistory() {
+      const current = JSON.parse(localStorage.getItem("sparkShiftHistory") || "[]");
+      if (!current.length) {
+        historyList.innerHTML = `<div class="history-item"><div class="small-quote">No sparks saved yet.</div><div class="small-meta">Generate a quote to start your local history.</div></div>`;
+        return;
+      }
+
+      historyList.innerHTML = current.slice(0, 3).map(item => `
+        <div class="history-item">
+          <div class="small-quote">“${escapeHtml(item.quote)}”</div>
+          <div class="small-meta">— ${escapeHtml(item.author)}<br>${escapeHtml(categories[item.category].label)} • ${escapeHtml(item.date)}</div>
+        </div>
+      `).join("");
+    }
+
+    function copyQuote() {
+      const text = `${quoteText.textContent}\n${quoteAuthor.textContent}\n\n${reflectionText.textContent}\n\n#SparkShiftDaily #DailyMotivation`;
+      navigator.clipboard.writeText(text).then(() => showToast("Quote copied for posting"));
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    categoryChips.addEventListener("click", event => {
+      const chip = event.target.closest(".chip");
+      if (!chip) return;
+      selectCategory(chip.dataset.category);
+    });
+
+    energyRange.addEventListener("input", () => {
+      energyLabel.textContent = `${energyRange.value}/10`;
+      energyNumber.textContent = energyRange.value;
+    });
+
+    generateBtn.addEventListener("click", () => generate());
+    surpriseBtn.addEventListener("click", surprise);
+    resetBtn.addEventListener("click", () => {
+      needInput.value = "";
+      actionInput.value = "";
+      energyRange.value = 6;
+      energyLabel.textContent = "6/10";
+      energyNumber.textContent = "6";
+      selectCategory("gym");
+      generate("gym");
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem("sparkShiftHistory");
+      renderHistory();
+      showToast("History cleared");
+    });
+
+    quoteCard.addEventListener("click", copyQuote);
+
+    setDateLabels();
+    selectCategory("gym");
+    renderHistory();
+  </script>
+</body>
+</html>
